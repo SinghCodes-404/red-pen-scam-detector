@@ -1,0 +1,3 @@
+model,left_out,tested_on,n,scams_caught,normal_called_scam,spam_called_scam,unwanted_caught,normal_called_unwanted
+minilm,indian_sms,all,1804,,0.522,0.585,0.857,0.486
+minilm,indian_sms,indian_sms,1804,,0.522,0.585,0.857,0.486

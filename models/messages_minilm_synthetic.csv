@@ -1,0 +1,3 @@
+model,left_out,tested_on,n,scams_caught,normal_called_scam,spam_called_scam,unwanted_caught,normal_called_unwanted
+minilm,synthetic,all,1570,0.344,0.243,,0.782,0.426
+minilm,synthetic,synthetic,1570,0.344,0.243,,0.782,0.426

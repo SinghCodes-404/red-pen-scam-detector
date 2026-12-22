@@ -1,0 +1,14 @@
+kind,source,n,called_scam,warned,model_only,rules_only
+normal,enron,300,0.0,0.003,0.0,0.003
+normal,indian_sms,109,0.018,0.073,0.018,0.009
+normal,jobs,300,0.003,0.033,0.0,0.007
+normal,nus_sms,300,0.0,0.01,0.0,0.01
+normal,phishing_email,300,0.007,0.08,0.0,0.013
+normal,uci_sms,300,0.0,0.0,0.0,0.0
+scam,jobs,48,0.0,0.146,0.104,0.021
+scam,smishing,300,0.09,0.657,0.647,0.1
+spam,enron,300,0.0,0.027,0.0,0.027
+spam,indian_sms,71,0.0,0.169,0.0,0.014
+spam,phishing_email,71,0.014,0.127,0.0,0.127
+spam,smishing,96,0.01,0.115,0.031,0.083
+spam,uci_sms,48,0.0,0.062,0.0,0.062

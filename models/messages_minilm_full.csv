@@ -1,0 +1,9 @@
+model,left_out,tested_on,n,scams_caught,normal_called_scam,spam_called_scam,unwanted_caught,normal_called_unwanted
+minilm,-,all,5069,0.614,0.001,0.004,0.867,0.006
+minilm,-,enron,1000,,0.0,0.0,0.936,0.006
+minilm,-,indian_sms,180,,0.018,0.0,0.761,0.037
+minilm,-,jobs,548,0.125,0.0,,0.188,0.008
+minilm,-,nus_sms,1200,,0.001,,,0.003
+minilm,-,phishing_email,623,,0.0,0.0,0.901,0.002
+minilm,-,smishing,1025,0.639,,0.031,0.874,
+minilm,-,uci_sms,493,,0.0,0.0,0.792,0.009

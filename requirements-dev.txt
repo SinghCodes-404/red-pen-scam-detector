@@ -1,0 +1,11 @@
+# Tests and training. For GPU training install torch from pytorch.org first.
+-r requirements.txt
+pytest==9.2.0
+httpx==0.29.0
+duckdb==2.0.1
+xlrd==2.0.2
+openpyxl==3.1.5
+torch==2.11.0
+transformers==5.27.1
+sentencepiece==0.2.3
+onnx==1.24.0

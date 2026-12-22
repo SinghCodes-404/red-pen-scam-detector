@@ -1,0 +1,9 @@
+model,left_out,tested_on,n,scams_caught,normal_called_scam,spam_called_scam,unwanted_caught,normal_called_unwanted
+tfidf,-,all,5069,0.529,0.001,0.005,0.817,0.009
+tfidf,-,enron,1000,,0.0,0.002,0.854,0.004
+tfidf,-,indian_sms,180,,0.028,0.0,0.648,0.101
+tfidf,-,jobs,548,0.042,0.0,,0.229,0.014
+tfidf,-,nus_sms,1200,,0.0,,,0.003
+tfidf,-,phishing_email,623,,0.002,0.0,0.845,0.005
+tfidf,-,smishing,1025,0.554,,0.031,0.844,
+tfidf,-,uci_sms,493,,0.0,0.0,0.667,0.004

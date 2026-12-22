@@ -1,0 +1,21 @@
+test,model,n,phishing,recall,false_alarms,auc
+"PhreshPhish, later dates",boosting,61076,34359,0.698,0.012,0.942
+"PhreshPhish, home pages only",boosting,61076,34359,0.698,0.011,0.927
+Hannousse 2020,boosting,8858,4220,0.4,0.056,0.823
+"PhiUSIIL, domains only",boosting,14683,6698,0.463,0.009,0.826
+PhishTank Nov 2025,boosting,184,138,0.493,0.0,0.884
+"PhreshPhish, later dates",n-grams,61076,34359,0.634,0.012,0.931
+"PhreshPhish, home pages only",n-grams,61076,34359,0.634,0.012,0.931
+Hannousse 2020,n-grams,8858,4220,0.305,0.06,0.75
+"PhiUSIIL, domains only",n-grams,14683,6698,0.475,0.032,0.845
+PhishTank Nov 2025,n-grams,184,138,0.522,0.087,0.814
+"PhreshPhish, later dates",both,61076,34359,0.736,0.011,0.96
+"PhreshPhish, home pages only",both,61076,34359,0.736,0.011,0.952
+Hannousse 2020,both,8858,4220,0.449,0.065,0.834
+"PhiUSIIL, domains only",both,14683,6698,0.505,0.014,0.862
+PhishTank Nov 2025,both,184,138,0.543,0.022,0.862
+"PhreshPhish, later dates",old forest,61076,34359,0.28,0.017,0.844
+"PhreshPhish, home pages only",old forest,61076,34359,0.28,0.002,0.326
+Hannousse 2020,old forest,8858,4220,0.36,0.095,0.707
+"PhiUSIIL, domains only",old forest,14683,6698,0.071,0.0,0.7
+PhishTank Nov 2025,old forest,184,138,0.326,0.0,0.844

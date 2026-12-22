@@ -1,5 +1,6 @@
-import { useMemo, useRef, useState } from "react";
-import Sheet from "./Sheet.jsx";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Clues from "./Clues.jsx";
+import Message from "./Message.jsx";
 import { dissect, toUnits } from "./text.js";
 
 const EXAMPLES = [
@@ -9,13 +10,8 @@ const EXAMPLES = [
   ["A real OTP", "482913 is your OTP for login to HDFC NetBanking. Do not share it with anyone. HDFC Bank will never call you for it."],
 ];
 
-const Icon = ({ level }) => (
-  <svg viewBox="0 0 48 48" className="icon" aria-hidden="true">
-    {level === "scam" && <><path d="M15 3h18l12 12v18L33 45H15L3 33V15z" /><path className="cut" d="M16 16l16 16M32 16L16 32" /></>}
-    {level === "careful" && <><path d="M24 4l22 39H2z" /><path className="cut" d="M24 18v12M24 36.2v.3" /></>}
-    {level === "clear" && <><circle className="ring" cx="21" cy="21" r="15" /><path className="ring" d="M32 32l12 12" /></>}
-  </svg>
-);
+// Short messages are set large. Long ones shrink so that they still fit a screen.
+const size = (text) => (text.length <= 180 ? "large" : text.length <= 450 ? "medium" : "small");
 
 async function ask(text, lookUp) {
   let response;
@@ -50,7 +46,7 @@ function LinkCard({ link, busy, lookedUp, onLookUp }) {
         </dl>
       ) : (
         <p className="lookup">
-          <button type="button" className="quiet" disabled={busy} onClick={onLookUp}>{busy ? "Looking it up…" : "Look it up online"}</button>
+          <button type="button" className="solid" disabled={busy} onClick={onLookUp}>{busy ? "Looking it up…" : "Look it up online"}</button>
           <small>Our server visits the link, not your phone.</small>
         </p>
       )}
@@ -76,13 +72,14 @@ function AlreadyActed() {
 export default function App() {
   const [text, setText] = useState("");
   const [result, setResult] = useState(null);
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(1);
+  const [all, setAll] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const verdict = useRef(null), box = useRef(null);
 
-  // Numbered in reading order, so the eye can go down the message and the notes together.
-  const marks = useMemo(() => (result?.reasons ?? []).map((r) => {
+  // Numbered in reading order, so stepping through them walks down the message.
+  const clues = useMemo(() => (result?.reasons ?? []).map((r) => {
     const [start, end] = toUnits(result.text, [r.start, r.end]);
     return { ...r, start, end };
   }).sort((a, b) => a.start - b.start || a.end - b.end).map((m, i) => ({ ...m, number: i + 1 })), [result]);
@@ -92,76 +89,101 @@ export default function App() {
     setBusy(true); setError("");
     try {
       const answer = await ask(value, lookUp);
-      setResult({ ...answer, text: value }); setActive(0);
-      if (!lookUp) requestAnimationFrame(() => { verdict.current?.focus({ preventScroll: true }); scrollTo({ top: 0 }); });
+      setResult({ ...answer, text: value });
+      if (!lookUp) { setActive(1); setAll(false); }
     } catch (problem) { setError(problem.message); }
     setBusy(false);
   }
-  const again = () => { setResult(null); setText(""); setError(""); requestAnimationFrame(() => box.current?.focus()); };
+  const again = () => { setResult(null); setText(""); setError(""); };
+
+  // Move keyboard and screen reader users to the new screen. A look-up keeps them where they are.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (result) { opened.current = true; scrollTo({ top: 0 }); verdict.current.focus({ preventScroll: true }); }
+    else if (opened.current) box.current.focus();
+  }, [result?.text]);
+
+  // The left and right arrow keys step through the clues.
+  useEffect(() => {
+    if (all || clues.length < 2) return;
+    const step = (e) => {
+      if (e.target.closest?.("input, textarea") || e.altKey || e.metaKey || e.ctrlKey) return;
+      if (e.key === "ArrowRight") setActive((n) => Math.min(n + 1, clues.length));
+      if (e.key === "ArrowLeft") setActive((n) => Math.max(n - 1, 1));
+    };
+    addEventListener("keydown", step);
+    return () => removeEventListener("keydown", step);
+  }, [all, clues]);
 
   return (
-    <div className={`desk ${result ? result.level : "blank"}`}>
-      <header>
-        <a className="name" href="/" onClick={(e) => { e.preventDefault(); again(); }}>
-          <svg viewBox="0 0 90 34" aria-hidden="true"><path d="M8 20C4 6 40 1 66 5s22 22-10 25S4 28 9 14" /></svg>Red Pen
-        </a>
-        {result && <button type="button" className="quiet" onClick={again}>Check another</button>}
-      </header>
+    <div className={`page ${result ? result.level : "blank"}`}>
+      <div className="screen">
+        <header>
+          <a className="name" href="/" onClick={(e) => { e.preventDefault(); again(); }}>Red Pen
+            <svg viewBox="0 0 40 6" aria-hidden="true"><path d="M1 3.5Q16 5.5 39 2" /></svg>
+          </a>
+          {result && <button type="button" className="solid" onClick={again}>Check another</button>}
+        </header>
 
-      <main>
         {!result ? (
           <form onSubmit={(e) => { e.preventDefault(); run(text); }}>
-            <h1>Got a message that feels wrong?</h1>
-            <p className="lead">Paste it here. We'll mark the parts that give a scam away.</p>
-            <div className="sheet writing">
-              <label htmlFor="message">Message or link</label>
-              <textarea id="message" ref={box} value={text} maxLength={5000} rows={6} aria-describedby="promise problem"
-                placeholder="Copy the SMS, WhatsApp message or email and paste it here. Don't open its links."
-                onChange={(e) => { setText(e.target.value); setError(""); }}
-                onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) run(text); }} />
-              <div className="actions">
-                <button type="submit" className="go" disabled={busy}>{busy ? "Reading it…" : "Check it"}</button>
-                <p id="promise">We don't save what you paste.</p>
-              </div>
+            <div className="verdict">
+              <h1>Got a message that feels wrong?</h1>
+              <p>Paste it here. We'll show you the clues, one by one.</p>
             </div>
+            <label className="hidden" htmlFor="message">Message or link</label>
+            <textarea id="message" ref={box} className={size(text)} value={text} maxLength={5000} aria-describedby="promise problem"
+              placeholder="Paste an SMS, a WhatsApp message, an email or a link"
+              onChange={(e) => { setText(e.target.value); setError(""); }}
+              onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) run(text); }} />
             <p id="problem" className="error" role="alert">{error}</p>
-            <div className="examples">
-              <h2>Or see how it works on</h2>
-              {EXAMPLES.map(([label, value]) => (
-                <button type="button" key={label} disabled={busy} onClick={() => { setText(value); run(value); }}>{label}</button>
-              ))}
+            <div className="dock">
+              <div className="examples">
+                <h2>Nothing to paste? Try one of these</h2>
+                {EXAMPLES.map(([label, value]) => (
+                  <button type="button" key={label} disabled={busy} onClick={() => { setText(value); run(value); }}>{label}</button>
+                ))}
+              </div>
+              <div className="steps">
+                <span id="promise">We don't save it</span>
+                <button type="submit" className="solid go" disabled={busy}>{busy ? "Reading it…" : "Check it"}</button>
+              </div>
             </div>
           </form>
         ) : (
-          <>
-            <section className="verdict" aria-live="polite">
-              <Icon level={result.level} />
-              <div>
-                <h1 ref={verdict} tabIndex={-1}>{result.headline}</h1>
-                <p>{result.action}</p>
-                {result.advertising && <p className="aside">It reads like advertising.</p>}
-              </div>
-            </section>
-            <Sheet text={result.text} marks={marks} active={active} onPick={(n) => setActive(n === active ? 0 : n)}>
-              {result.links.length > 0 && (
-                <section className="links">
-                  <h2>{result.links.length > 1 ? "Who really runs these links" : "Who really runs this link"}</h2>
-                  {result.links.map((link, i) => (
-                    <LinkCard key={i} link={link} busy={busy} lookedUp={result.checks.looked_up} onLookUp={() => run(result.text, true)} />
-                  ))}
-                </section>
-              )}
-            </Sheet>
-            <p className="error" role="alert">{error}</p>
-            <AlreadyActed />
-            <p className="limits">
-              This check can be wrong in both directions.
-              {!result.checks.looked_up && result.links.length > 0 && " It hasn't opened the link or checked how old the website is."}
-              {" "}If you're unsure, call the company on a number you find yourself.
-            </p>
-          </>
+          <main>
+            <div className="verdict">
+              <h1 ref={verdict} tabIndex={-1}>{result.headline}</h1>
+              <p>{result.action}{result.advertising && " It reads like advertising."}</p>
+            </div>
+            <div className={`stage ${size(result.text)}`}>
+              <Message text={result.text} clues={clues} active={active} all={all} onPick={(n) => { setActive(n); setAll(false); }} />
+            </div>
+            {/* In a long message the first clue may be off screen, so the card repeats its words. */}
+            <Clues clues={clues} active={active} all={all} quoted={size(result.text) === "small"} onPick={setActive} onAll={(on) => { setAll(on); setActive(1); }} />
+          </main>
         )}
-      </main>
+      </div>
+
+      {result && (
+        <section className="more">
+          <p className="error" role="alert">{error}</p>
+          {result.links.length > 0 && (
+            <>
+              <h2>{result.links.length > 1 ? "Who really runs these links" : "Who really runs this link"}</h2>
+              {result.links.map((link, i) => (
+                <LinkCard key={i} link={link} busy={busy} lookedUp={result.checks.looked_up} onLookUp={() => run(result.text, true)} />
+              ))}
+            </>
+          )}
+          <AlreadyActed />
+          <p className="limits">
+            This check can be wrong in both directions.
+            {!result.checks.looked_up && result.links.length > 0 && " It hasn't opened the link or checked how old the website is."}
+            {" "}If you're unsure, call the company on a number you find yourself.
+          </p>
+        </section>
+      )}
     </div>
   );
 }

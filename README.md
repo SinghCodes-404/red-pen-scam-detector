@@ -1,8 +1,10 @@
 # Red Pen
 
-Paste a suspicious message or link. Red Pen marks the exact words that give a scam away, explains each one, shows who really owns the link, and says what to do next. It is built with Indian scams in mind: KYC threats, UPI and OTP theft, courier fees, power cut warnings and "digital arrest". It reads English, Hinglish and Hindi.
+Paste a suspicious message or link. Red Pen walks you through the words that give a scam away, one clue at a time, shows who really owns the link, and says what to do next. It is built with Indian scams in mind: KYC threats, UPI and OTP theft, courier fees, power cut warnings and "digital arrest". It reads English, Hinglish and Hindi.
 
-![A fake SBI message with three marked reasons](docs/desktop.png)
+![A fake SBI message with three marked clues, the second one in focus](docs/desktop.png)
+
+<p><img src="docs/phone.png" width="260" alt="The same result on a phone"> <img src="docs/desktop-hindi.png" width="560" alt="A Hindi scam message with its first clue in focus"></p>
 
 ## Run it
 

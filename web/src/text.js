@@ -13,7 +13,6 @@ export function cut(text, marks) {
   return points.slice(0, -1).map((start, i) => ({
     text: text.slice(start, points[i + 1]),
     marks: marks.filter((m) => m.start <= start && m.end >= points[i + 1] && m.end > m.start).map((m) => m.number),
-    ends: marks.filter((m) => m.end === points[i + 1] && m.end > m.start).map((m) => m.number),
   }));
 }
 

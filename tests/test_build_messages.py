@@ -5,14 +5,14 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "ml"))
-from build_messages import near_duplicate_groups, parse_nus_sql, split, to_binary
+from build_messages import near_duplicate_groups, parse_nus_sql, split, to_class
 
 
 def test_source_labels_are_read_not_guessed():
-    assert to_binary("phishing_email", "Phishing Email") == 1
-    assert to_binary("enron", "ham") == 0
+    assert to_class("phishing_email", "Phishing Email") == 1
+    assert to_class("enron", "ham") == 0
     with pytest.raises(ValueError):
-        to_binary("enron", "")
+        to_class("enron", "")
 
 
 def test_near_duplicates_share_a_group():
@@ -31,3 +31,10 @@ def test_split_never_separates_a_group():
 def test_nus_parser_handles_escaped_quotes():
     row = "(" + ",".join(["'x'"] * 5 + [r"'I\'m here, (ok)'", "'yes'", "'India'"] + ["'x'"] * 10) + ",7)"
     assert list(parse_nus_sql(row)) == [("I'm here, (ok)", "India")]
+
+
+def test_masked_and_unmasked_versions_look_the_same():
+    from detector.text import normalize
+    masked = "Dear <NAMED_ENTITY> user, a/c blocked. Call <PHONE_NUMBER> or open <URL>"
+    plain = "Dear SBI user, a/c blocked. Call +91 98765 43210 or open http://sbi-kyc.xyz/a"
+    assert normalize(masked) == normalize(plain)

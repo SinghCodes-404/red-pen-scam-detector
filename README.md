@@ -6,6 +6,8 @@ Paste a suspicious message or link. Red Pen walks you through the words that giv
 
 <p><img src="docs/phone.png" width="260" alt="The same result on a phone"> <img src="docs/desktop-hindi.png" width="560" alt="A Hindi scam message with its first clue in focus"></p>
 
+**[Try it online](https://red-pen-scam-detector.vercel.app)**
+
 ## Run it
 
 Needs Python 3.12 and Node 22 or newer.

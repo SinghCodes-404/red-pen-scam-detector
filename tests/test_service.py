@@ -88,3 +88,13 @@ def test_too_many_checks_are_slowed_down(client, monkeypatch):
     monkeypatch.setattr(server.main, "PER_MINUTE", 2)
     codes = [client.post("/api/check", json={"text": "hi there"}).status_code for _ in range(3)]
     assert codes == [200, 200, 429]
+
+
+def test_visitors_behind_the_host_are_counted_apart(client, monkeypatch):
+    import server.main
+    monkeypatch.setattr(server.main, "PER_MINUTE", 1)
+    ask = lambda address: client.post("/api/check", json={"text": "hello there"}, headers={"x-forwarded-for": address}).status_code
+    assert [ask("1.1.1.1"), ask("2.2.2.2")] == [200, 429]  # not on Vercel: the header could be made up
+    server.main.recent.clear()
+    monkeypatch.setenv("VERCEL", "1")
+    assert [ask("1.1.1.1"), ask("2.2.2.2"), ask("1.1.1.1")] == [200, 200, 429]

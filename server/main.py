@@ -33,6 +33,14 @@ class CheckRequest(BaseModel):
     look_up: bool = False  # also ask the domain registry and follow the link's redirects
 
 
+def address_of(request: Request) -> str:
+    # On Vercel every request comes from its proxy, which puts the real address in this
+    # header and overwrites whatever the visitor sent. Elsewhere anyone could make it up.
+    if os.environ.get("VERCEL") and (forwarded := request.headers.get("x-forwarded-for")):
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "?"
+
+
 def limit(address: str):
     now, calls = time.monotonic(), recent[address]
     while calls and now - calls[0] > 60:
@@ -46,7 +54,7 @@ def limit(address: str):
 
 @app.post("/api/check")
 def check(body: CheckRequest, request: Request):
-    limit(request.client.host if request.client else "?")
+    limit(address_of(request))
     if not body.text.strip():
         raise HTTPException(422, "Paste a message or a link first.")
     return state["detector"].check(body.text, body.look_up)

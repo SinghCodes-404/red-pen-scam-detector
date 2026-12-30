@@ -96,6 +96,10 @@ export default function App() {
   }
   const again = () => { setResult(null); setText(""); setError(""); };
 
+  // The online checker sleeps when nobody is using it and takes seconds to wake.
+  // Wake it as the page opens, so it is ready by the time a message is pasted.
+  useEffect(() => { fetch("/api/health").catch(() => {}); }, []);
+
   // Move keyboard and screen reader users to the new screen. A look-up keeps them where they are.
   const opened = useRef(false);
   useEffect(() => {
